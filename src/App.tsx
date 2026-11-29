@@ -1,18 +1,35 @@
-import { Button } from "@/components/ui/button"
+import { AddNewPlayer } from "./components/AddNewPlayer";
+import { ButtonFlowGame } from "./components/ButtonFlowGame"
+import { CardPlayer } from "./components/CardPlayer"
+import { Button } from "./components/ui/button"
+import { useGame } from "./context/game-provider"
 
 export function App() {
+  const { players, onEliminated, onVictory, renderArrowFlowGame } = useGame()
+
   return (
     <div className="flex min-h-svh p-6">
-      <div className="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
-        <div>
-          <h1 className="font-medium">Project ready!</h1>
-          <p>You may now add components and start building.</p>
-          <p>We&apos;ve already added the button component for you.</p>
-          <Button className="mt-2">Button</Button>
+      <div className="itens-center flex w-full flex-col justify-between gap-8 text-sm leading-loose">
+        <div className="flex flex-row gap-2">
+          <Button>Zerar Placar</Button>
+          <AddNewPlayer />
         </div>
-        <div className="font-mono text-xs text-muted-foreground">
-          (Press <kbd>d</kbd> to toggle dark mode)
+        <div className="flex flex-row items-center justify-center gap-2">
+          {players.map((player, index) => (
+            <div className="flex flex-row items-center justify-center gap-3">
+              <CardPlayer
+                key={player.id}
+                name={player.name}
+                count={player.count}
+                isEliminated={player.isEliminated}
+                onEliminated={() => onEliminated(player.id)}
+                onVictory={() => onVictory(player.id)}
+              />
+              {renderArrowFlowGame(index)}
+            </div>
+          ))}
         </div>
+        <ButtonFlowGame />
       </div>
     </div>
   )
