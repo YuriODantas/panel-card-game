@@ -1,4 +1,4 @@
-import { ArrowBigLeft, ArrowBigRight } from "lucide-react";
+import { ArrowBigLeft, ArrowBigRight } from "lucide-react"
 import * as React from "react"
 
 type Player = {
@@ -20,6 +20,10 @@ type GameProviderState = {
   isClockwise: boolean
   onInverseClock: () => void
   renderArrowFlowGame: (index: number) => React.JSX.Element | null
+  openConfig: boolean
+  toggleConfig: () => void
+  openModalNewUser: boolean
+  toggleModalNewUser: () => void
 }
 
 const GameProviderContext = React.createContext<GameProviderState | undefined>(
@@ -33,18 +37,31 @@ export function GameProvider({ children, ...props }: GameProviderProps) {
     { id: "3", name: "Ana Cristina", count: 0, isEliminated: false },
   ])
   const [isClockwise, setIsClockwise] = React.useState(true)
+  const [openConfig, setOpenConfig] = React.useState(false)
+  const [openModalNewUser, setOpenModalNewUser] = React.useState(false)
+
+  const toggleModalNewUser = () => {
+    setOpenModalNewUser(state => !state)
+  }
+
+  const toggleConfig = () => {
+    setOpenConfig((state) => !state)
+  }
 
   const onInverseClock = () => {
     setIsClockwise((state) => !state)
   }
 
   const addNewPlayer = (name: string) => {
-    setPlayers([...players, {
-      name,
-      id: crypto.randomUUID(),
-      count: 0,
-      isEliminated: false
-    }])
+    setPlayers([
+      ...players,
+      {
+        name,
+        id: crypto.randomUUID(),
+        count: 0,
+        isEliminated: false,
+      },
+    ])
   }
 
   const onVictory = (id: string) => {
@@ -70,15 +87,27 @@ export function GameProvider({ children, ...props }: GameProviderProps) {
       return null
     }
     if (isClockwise) {
-      return <ArrowBigRight size={36}/>
+      return <ArrowBigRight size={36} />
     }
-    return <ArrowBigLeft size={36}/> 
+    return <ArrowBigLeft size={36} />
   }
 
   return (
     <GameProviderContext.Provider
       {...props}
-      value={{ players, addNewPlayer, onEliminated, onVictory, isClockwise, onInverseClock, renderArrowFlowGame }}
+      value={{
+        players,
+        addNewPlayer,
+        onEliminated,
+        onVictory,
+        isClockwise,
+        onInverseClock,
+        renderArrowFlowGame,
+        openConfig,
+        toggleConfig,
+        openModalNewUser,
+        toggleModalNewUser
+      }}
     >
       {children}
     </GameProviderContext.Provider>
