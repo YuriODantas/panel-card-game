@@ -1,8 +1,7 @@
-import { AddNewPlayer } from "./components/AddNewPlayer";
-import { ButtonFlowGame } from "./components/ButtonFlowGame"
-import { CardPlayer } from "./components/CardPlayer"
-import { Button } from "./components/ui/button"
-import { useGame } from "./context/game-provider"
+import { ButtonFlowGame } from "./components/ButtonFlowGame";
+import { CardPlayer } from "./components/CardPlayer";
+import { Header } from "./components/Header";
+import { useGame } from "./context/game-provider";
 
 export function App() {
   const { players, onEliminated, onVictory, renderArrowFlowGame } = useGame()
@@ -10,10 +9,7 @@ export function App() {
   return (
     <div className="flex min-h-svh p-6">
       <div className="itens-center flex w-full flex-col justify-between gap-8 text-sm leading-loose">
-        <div className="flex flex-row gap-2">
-          <Button>Zerar Placar</Button>
-          <AddNewPlayer />
-        </div>
+        <Header />
         <div className="flex flex-row items-center justify-center gap-2">
           {players.map((player, index) => (
             <div className="flex flex-row items-center justify-center gap-3">
