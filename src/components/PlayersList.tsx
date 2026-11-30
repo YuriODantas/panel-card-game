@@ -1,0 +1,23 @@
+import { useGame } from "@/context/game-provider";
+import { CardPlayer } from "./CardPlayer";
+
+export const PlayersList = () => {
+  const { players, onEliminated, onVictory, renderArrowFlowGame } = useGame()
+  return (
+    <div className="flex flex-row items-center justify-center gap-2">
+      {players.map((player, index) => (
+        <div className="flex flex-row items-center justify-center gap-3">
+          <CardPlayer
+            key={player.id}
+            name={player.name}
+            count={player.count}
+            isEliminated={player.isEliminated}
+            onEliminated={() => onEliminated(player.id)}
+            onVictory={() => onVictory(player.id)}
+          />
+          {renderArrowFlowGame(index)}
+        </div>
+      ))}
+    </div>
+  )
+}
