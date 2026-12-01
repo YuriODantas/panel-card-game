@@ -24,6 +24,7 @@ type GameProviderState = {
   toggleConfig: () => void
   openModalNewUser: boolean
   toggleModalNewUser: () => void
+  onClearAllGame: () => void
 }
 
 const GameProviderContext = React.createContext<GameProviderState | undefined>(
@@ -102,6 +103,14 @@ export function GameProvider({ children, ...props }: GameProviderProps) {
     return <ArrowBigLeft size={36} />
   }
 
+  const onClearAllGame = () => {
+    setPlayers([])
+    setIsClockwise(true)
+    setOpenConfig(false)
+    setOpenModalNewUser(false)
+    setPlayersLocalStorage([])
+  }
+
   return (
     <GameProviderContext.Provider
       {...props}
@@ -116,7 +125,8 @@ export function GameProvider({ children, ...props }: GameProviderProps) {
         openConfig,
         toggleConfig,
         openModalNewUser,
-        toggleModalNewUser
+        toggleModalNewUser,
+        onClearAllGame
       }}
     >
       {children}

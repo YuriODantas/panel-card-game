@@ -1,4 +1,4 @@
-import { User2, Eraser, Settings } from "lucide-react"
+import { User2, Eraser, Settings, Mop } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -14,7 +14,8 @@ import {
 import { useGame } from "@/context/game-provider"
 
 export function Options() {
-  const { openConfig, toggleConfig, toggleModalNewUser } = useGame()
+  const { openConfig, toggleConfig, toggleModalNewUser, onClearAllGame } =
+    useGame()
 
   return (
     <div className="flex flex-col gap-4">
@@ -42,6 +43,16 @@ export function Options() {
                 <Eraser />
                 <span>Zerar placar</span>
                 <CommandShortcut>Ctrl + Q</CommandShortcut>
+              </CommandItem>
+            </CommandGroup>
+            <CommandGroup heading="Sistema">
+              <CommandItem
+                onSelect={() => {
+                  onClearAllGame()
+                }}
+              >
+                <Mop />
+                <span>Limpar tudo (inclui cache)</span>
               </CommandItem>
             </CommandGroup>
           </CommandList>
