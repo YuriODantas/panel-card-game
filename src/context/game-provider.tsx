@@ -1,4 +1,4 @@
-import { ArrowBigLeft, ArrowBigRight } from "lucide-react"
+import { ArrowBigLeft, ArrowBigRight, PlusCircle } from "lucide-react"
 import * as React from "react"
 
 type Player = {
@@ -30,15 +30,21 @@ const GameProviderContext = React.createContext<GameProviderState | undefined>(
   undefined
 )
 
+const PLAYER_LOCAL_STORAGE = "@panel-card-game:players"
+
 export function GameProvider({ children, ...props }: GameProviderProps) {
-  const [players, setPlayers] = React.useState<Player[]>([
-    { id: "1", name: "Yuri Dantas", count: 0, isEliminated: false },
-    { id: "2", name: "Sarah Dantas", count: 0, isEliminated: false },
-    { id: "3", name: "Ana Cristina", count: 0, isEliminated: false },
-  ])
+  const getLocalStoragePlayers = JSON.parse(
+    localStorage.getItem(PLAYER_LOCAL_STORAGE) ?? "[]"
+  )
+  const [players, setPlayers] = React.useState<Player[]>(getLocalStoragePlayers)
   const [isClockwise, setIsClockwise] = React.useState(true)
   const [openConfig, setOpenConfig] = React.useState(false)
   const [openModalNewUser, setOpenModalNewUser] = React.useState(false)
+
+  const setPlayersLocalStorage = (players: Player[]) => {
+    const playersStringify = JSON.stringify(players)
+    localStorage.setItem(PLAYER_LOCAL_STORAGE, playersStringify)
+  }
 
   const toggleModalNewUser = () => {
     setOpenModalNewUser(state => !state)
@@ -53,7 +59,7 @@ export function GameProvider({ children, ...props }: GameProviderProps) {
   }
 
   const addNewPlayer = (name: string) => {
-    setPlayers([
+    const playersAndNewPlayer = [
       ...players,
       {
         name,
@@ -61,7 +67,9 @@ export function GameProvider({ children, ...props }: GameProviderProps) {
         count: 0,
         isEliminated: false,
       },
-    ])
+    ]
+    setPlayers(playersAndNewPlayer)
+    setPlayersLocalStorage(playersAndNewPlayer)
   }
 
   const onVictory = (id: string) => {
@@ -84,7 +92,9 @@ export function GameProvider({ children, ...props }: GameProviderProps) {
 
   const renderArrowFlowGame = (index: number) => {
     if (players.length - 1 === index) {
-      return null
+      return <div className="cursor-pointer" onClick={toggleModalNewUser}>
+        <PlusCircle size={36}/>
+      </div>
     }
     if (isClockwise) {
       return <ArrowBigRight size={36} />
