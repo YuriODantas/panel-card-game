@@ -14,7 +14,7 @@ import {
 import { useGame } from "@/context/game-provider"
 
 export function Options() {
-  const { openConfig, toggleConfig, toggleModalNewUser, onClearAllGame } =
+  const { openConfig, toggleConfig, toggleModalNewUser, onClearAllGame, handleResetPlayersPoints } =
     useGame()
 
   return (
@@ -37,12 +37,12 @@ export function Options() {
               >
                 <User2 />
                 <span>Adicionar novo jogador</span>
-                <CommandShortcut>Ctrl + N</CommandShortcut>
+                <CommandShortcut>N</CommandShortcut>
               </CommandItem>
-              <CommandItem>
+              <CommandItem onSelect={handleResetPlayersPoints}>
                 <Eraser />
                 <span>Zerar placar</span>
-                <CommandShortcut>Ctrl + Q</CommandShortcut>
+                <CommandShortcut>Ctrl + 1</CommandShortcut>
               </CommandItem>
             </CommandGroup>
             <CommandGroup heading="Sistema">

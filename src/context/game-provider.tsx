@@ -25,6 +25,7 @@ type GameProviderState = {
   openModalNewUser: boolean
   toggleModalNewUser: () => void
   onClearAllGame: () => void
+  handleResetPlayersPoints: () => void
 }
 
 const GameProviderContext = React.createContext<GameProviderState | undefined>(
@@ -48,7 +49,7 @@ export function GameProvider({ children, ...props }: GameProviderProps) {
   }
 
   const toggleModalNewUser = () => {
-    setOpenModalNewUser(state => !state)
+    setOpenModalNewUser((state) => !state)
   }
 
   const toggleConfig = () => {
@@ -81,6 +82,7 @@ export function GameProvider({ children, ...props }: GameProviderProps) {
           : { ...player, isEliminated: false }
       )
     )
+    setIsClockwise(true)
   }
 
   const onEliminated = (id: string) => {
@@ -91,11 +93,20 @@ export function GameProvider({ children, ...props }: GameProviderProps) {
     )
   }
 
+  const handleResetPlayersPoints = React.useCallback(() => {
+    setPlayers((state) =>
+      state.map((player) => ({ ...player, count: 0, isEliminated: false }))
+    )
+    setOpenConfig(false)
+  }, [setPlayers])
+
   const renderArrowFlowGame = (index: number) => {
     if (players.length - 1 === index) {
-      return <div className="cursor-pointer" onClick={toggleModalNewUser}>
-        <PlusCircle size={36}/>
-      </div>
+      return (
+        <div className="cursor-pointer" onClick={toggleModalNewUser}>
+          <PlusCircle size={36} />
+        </div>
+      )
     }
     if (isClockwise) {
       return <ArrowBigRight size={36} />
@@ -110,6 +121,65 @@ export function GameProvider({ children, ...props }: GameProviderProps) {
     setOpenModalNewUser(false)
     setPlayersLocalStorage([])
   }
+
+  type HandleKeyDownProps = {
+    event: KeyboardEvent,
+    keyPress: string,
+    callback: () => void,
+    isUseCtrl?: boolean
+  }
+
+  const handleKeyDown = React.useCallback(({event, keyPress, callback, isUseCtrl}: HandleKeyDownProps) => {
+    if (event.repeat) {
+      return
+    }
+
+    if (event.metaKey || event.altKey || (!isUseCtrl && event.ctrlKey)) {
+      return
+    }
+
+    if (isUseCtrl) {
+      if (event.ctrlKey && event.key.toLowerCase() === keyPress) {
+        callback()
+        return
+      }
+      return
+    } else {
+      if (event.ctrlKey) {
+        return
+      }
+      if (event.key.toLowerCase() !== keyPress) {
+        return
+      }
+      callback()
+    }
+  }, [])
+
+  React.useEffect(() => {
+    window.addEventListener("keydown", (event) =>
+      handleKeyDown({event, keyPress: "1", callback: handleResetPlayersPoints, isUseCtrl: true})
+    )
+    return () => {
+      window.removeEventListener("keydown", (event) =>
+        handleKeyDown({event, keyPress: "1", callback: handleResetPlayersPoints, isUseCtrl: true})
+      )
+    }
+  }, [handleResetPlayersPoints, handleKeyDown])
+
+  React.useEffect(() => {
+    if (!openModalNewUser) {
+      window.addEventListener("keydown", (event) =>
+        handleKeyDown({event, keyPress: "n", callback: () => setOpenModalNewUser(true)})
+      )
+    }
+    return () => {
+      if (!openModalNewUser) {
+        window.removeEventListener("keydown", (event) =>
+          handleKeyDown({event, keyPress: "n", callback: () => setOpenModalNewUser(true)})
+        )
+      }
+    }
+  }, [handleKeyDown, setOpenModalNewUser, openModalNewUser])
 
   return (
     <GameProviderContext.Provider
@@ -126,7 +196,8 @@ export function GameProvider({ children, ...props }: GameProviderProps) {
         toggleConfig,
         openModalNewUser,
         toggleModalNewUser,
-        onClearAllGame
+        onClearAllGame,
+        handleResetPlayersPoints,
       }}
     >
       {children}
