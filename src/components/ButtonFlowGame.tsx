@@ -6,7 +6,7 @@ export const ButtonFlowGame = () => {
   const { isClockwise, onInverseClock } = useGame()
   return (
     <Card
-      className="flex flex-1 cursor-pointer flex-col items-center justify-center p-6"
+      className="flex flex-1 cursor-pointer flex-col items-center justify-center p-6 select-none"
       onClick={onInverseClock}
     >
       {isClockwise ? (
